@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f4f7f5">
+    <meta name="description"
+        content="Asistente visual para identificar billetes y monedas mexicanos mediante un modelo local de visión artificial.">
+    <title>Asistente financiero visual</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/finance.css">
+    <script defer src="Js/detector.js"></script>
+    <script defer src="Js/finance.js?v=12"></script>
+    <script defer src="Js/dataset.js?v=16"></script>
+</head>
+
+<body>
+    <main class="app-shell">
+        <header class="topbar">
+            <a class="brand" href="asistente-financiero.html" aria-label="Asistente financiero visual, inicio">
+                <span class="brand-mark" aria-hidden="true">$</span>
+                <span>Cuenta clara<span class="brand-period">.</span></span>
+            </a>
+            <span class="connection-state"><span class="state-dot"></span><span id="network-label">Preparando
+                    aplicación</span></span>
+        </header>
+
+        <section class="page-heading" aria-labelledby="page-title">
+            <p class="eyebrow">PROYECTO DE INTELIGENCIA ARTIFICIAL · MÉXICO</p>
+            <h1 id="page-title">Asistente financiero visual</h1>
+            <p>Identificación auditiva de billetes y monedas para apoyar transacciones cotidianas con mayor autonomía.
+            </p>
+        </section>
+
+        <section class="workspace" aria-label="Reconocimiento de dinero">
+            <div class="primary-column">
+                <section class="panel camera-panel" aria-labelledby="camera-title">
+                    <div class="panel-heading">
+                        <div>
+                            <p class="step-label">01 / CÁMARA</p>
+                            <h2 id="camera-title">Vista en tiempo real</h2>
+                        </div>
+                        <span class="camera-state" id="camera-state"><span class="state-dot"></span> Cámara
+                            apagada</span>
+                    </div>
+                    <div class="camera-frame" id="camera-frame">
+                        <video id="camera" autoplay playsinline muted aria-label="Vista previa de la cámara"></video>
+                        <canvas id="detections-canvas" aria-hidden="true"></canvas>
+                        <div class="camera-placeholder" id="camera-placeholder">
+                            <span class="camera-symbol" aria-hidden="true">◎</span>
+                            <strong>Encuadra el dinero sobre una superficie</strong>
+                            <span>El video se mantiene en este dispositivo.</span>
+                        </div>
+                        <span class="frame-label">VISTA LOCAL</span>
+                    </div>
+                    <div class="camera-actions">
+                        <button class="button button-primary" id="camera-toggle" type="button">Activar cámara</button>
+                        <button class="button button-quiet" id="speech-test" type="button">Probar lectura</button>
+                    </div>
+                    <p class="inline-status" id="camera-message" role="status">La cámara está apagada. Actívala para tomar fotos para la base.</p>
+                    <details class="dataset-drawer">
+                        <summary>Herramienta de dataset local (entrenamiento)</summary>
+                        <div class="dataset-drawer-body">
+                            <div class="dataset-actions-row">
+                                <button class="button button-outline" id="dataset-add" type="button">Ingresar
+                                    imágenes</button>
+                                <input id="dataset-files" type="file" accept="image/*" multiple hidden>
+                                <button class="text-action" id="dataset-open" type="button" disabled>Ver base</button>
+                                <button class="button button-outline" id="dataset-import" type="button" disabled>Importar CSV</button>
+                                <input id="dataset-import-files" type="file" accept=".csv,text/csv,image/*" multiple hidden>
+                                <button class="button button-outline" id="dataset-photo" type="button" disabled>Tomar foto</button>
+                            </div>
+                            <div class="dataset-summary" aria-live="polite">
+                                <div>
+                                    <strong id="dataset-count">0</strong>
+                                    <span id="dataset-count-label">imágenes en la base local</span>
+                                    <p id="dataset-breakdown">Billetes: 0 · Monedas: 0</p>
+                                </div>
+                            </div>
+                            <p class="inline-status dataset-message" id="dataset-message" role="status">Las imágenes y
+                                sus etiquetas se guardan en este dispositivo.</p>
+                        </div>
+                    </details>
+                </section>
+
+                <section class="panel result-panel" aria-labelledby="result-heading" aria-live="polite">
+                    <div class="panel-heading result-heading">
+                        <div>
+                            <p class="step-label">02 / RESULTADO</p>
+                            <h2 id="result-heading">Lectura del asistente</h2>
+                        </div>
+                        <span class="model-badge" id="model-state">Modelo no instalado</span>
+                    </div>
+                    <div class="result-empty" id="result-empty">
+                        <span class="result-dash" aria-hidden="true">—</span>
+                        <div>
+                            <strong id="result-title">Detección no disponible</strong>
+                            <p id="result-description">Falta integrar y validar el modelo entrenado con imágenes de
+                                dinero mexicano.</p>
+                        </div>
+                    </div>
+                    <div class="detection-list" id="detection-list" hidden></div>
+                    <div class="total-row">
+                        <span id="total-label">Monto detectado</span>
+                        <strong id="total-value">—</strong>
+                    </div>
+                    <div class="telemetry-row" aria-live="off">
+                        <span id="distance-readout">Distancia: —</span>
+                        <span id="latency-readout">Inferencia: local pendiente</span>
+                    </div>
+                    <p class="inline-status model-notice" id="model-notice">No se simulan predicciones. La cámara
+                        funciona como vista previa hasta que se agregue el detector local.</p>
+                </section>
+            </div>
+
+            <aside class="panel settings-panel" aria-labelledby="settings-heading">
+                <div class="panel-heading">
+                    <div>
+                        <p class="step-label">03 / ACCESIBILIDAD</p>
+                        <h2 id="settings-heading">Preferencias de lectura</h2>
+                    </div>
+                </div>
+
+                <fieldset class="mode-fieldset">
+                    <legend>Modo de anuncio</legend>
+                    <div class="segmented-control" role="group" aria-label="Modo de anuncio">
+                        <button class="segment is-selected" type="button" data-mode="individual"
+                            aria-pressed="true">Individual</button>
+                        <button class="segment" type="button" data-mode="total" aria-pressed="false">Suma total</button>
+                    </div>
+                    <p class="control-help" id="mode-help">Anunciará el objeto detectado con mayor presencia en la
+                        imagen.</p>
+                </fieldset>
+
+                <div class="setting-row">
+                    <div>
+                        <label for="voice-enabled">Lectura por voz</label>
+                        <span>Voz del dispositivo</span>
+                    </div>
+                    <input class="switch" id="voice-enabled" type="checkbox" checked>
+                </div>
+                <div class="setting-row">
+                    <div>
+                        <label for="vibration-enabled">Vibración</label>
+                        <span>Alerta háptica opcional</span>
+                    </div>
+                    <input class="switch" id="vibration-enabled" type="checkbox">
+                </div>
+                <button class="button button-outline test-vibration" id="vibration-test" type="button">Probar
+                    vibración</button>
+                <div class="calibration-box">
+                    <button class="button button-outline test-vibration" id="calibrate-distance" type="button"
+                        disabled>Calibrar distancia (25 cm)</button>
+                    <p class="control-help" id="calibration-help">Coloca un billete o moneda a 25 cm para ajustar la
+                        cámara. Si no calibras, se usa una estimación estándar.</p>
+                </div>
+
+                <section class="scope-section" aria-labelledby="scope-heading">
+                    <div class="scope-heading">
+                        <h3 id="scope-heading">Denominaciones del proyecto</h3>
+                        <span>MXN</span>
+                    </div>
+                    <p class="scope-kind">Billetes</p>
+                    <ul class="denomination-list" aria-label="Billetes">
+                        <li>$20</li>
+                        <li>$50</li>
+                        <li>$100</li>
+                        <li>$200</li>
+                        <li>$500</li>
+                        <li>$1,000</li>
+                    </ul>
+                    <p class="scope-kind">Monedas</p>
+                    <ul class="denomination-list coin-list" aria-label="Monedas">
+                        <li>$1</li>
+                        <li>$2</li>
+                        <li>$5</li>
+                        <li>$10</li>
+                        <li>$20</li>
+                    </ul>
+                </section>
+                <p class="privacy-note"><strong>Privacidad:</strong> el video no se envía a un servidor. El
+                    reconocimiento local quedará disponible al instalar el modelo.</p>
+            </aside>
+        </section>
+
+        <footer class="page-footer">
+            <span>Asistente financiero visual · Prototipo académico</span>
+            <span id="offline-state">Comprobando modo sin conexión…</span>
+        </footer>
+    </main>
+
+    <dialog class="dataset-dialog" id="upload-dialog" aria-labelledby="upload-title">
+        <div class="dialog-heading">
+            <div>
+                <p class="step-label">BASE DE DATOS LOCAL</p>
+                <h2 id="upload-title">Etiquetar imágenes</h2>
+            </div>
+            <button class="dialog-close" id="upload-close" type="button">Cerrar</button>
+        </div>
+        <p class="dialog-copy">Agrega una o varias fotos. Cada objeto visible se etiqueta por separado; una imagen puede
+            contener distintas denominaciones. Para las fotos de cámara, selecciona tipo, cantidad y cara, y dibuja su recuadro.</p>
+        <p class="queue-count" id="queue-count">No hay imágenes seleccionadas.</p>
+        <div class="image-queue" id="image-queue"></div>
+        <section class="annotation-section" aria-labelledby="annotation-heading">
+            <div class="annotation-toolbar">
+                <div>
+                    <h3 id="annotation-heading">Delimita el objeto</h3>
+                    <p id="annotation-position">Selecciona imágenes para comenzar.</p>
+                </div>
+                <div class="annotation-actions">
+                    <button class="text-action" id="annotation-undo" type="button" disabled>Deshacer caja</button>
+                    <button class="text-action" id="annotation-clear" type="button" disabled>Limpiar imagen</button>
+                </div>
+            </div>
+            <div class="dataset-fields">
+                <label for="dataset-denomination">Etiqueta de la próxima caja</label>
+                <select id="dataset-denomination" required>
+                    <option value="" selected disabled>Selecciona el tipo y valor</option>
+                    <optgroup label="Billetes">
+                        <option value="billete_20">Billete de $20</option>
+                        <option value="billete_50">Billete de $50</option>
+                        <option value="billete_100">Billete de $100</option>
+                        <option value="billete_200">Billete de $200</option>
+                        <option value="billete_500">Billete de $500</option>
+                        <option value="billete_1000">Billete de $1,000</option>
+                    </optgroup>
+                    <optgroup label="Monedas">
+                        <option value="moneda_1">Moneda de $1</option>
+                        <option value="moneda_2">Moneda de $2</option>
+                        <option value="moneda_5">Moneda de $5</option>
+                        <option value="moneda_10">Moneda de $10</option>
+                        <option value="moneda_20">Moneda de $20</option>
+                    </optgroup>
+                </select>
+                <label for="dataset-side">Cara de la próxima caja</label>
+                <select id="dataset-side" required>
+                    <option value="anverso">Anverso (frente)</option>
+                    <option value="reverso">Reverso (parte posterior)</option>
+                </select>
+            </div>
+            <div class="annotation-stage">
+                <canvas id="annotation-canvas"
+                    aria-label="Arrastra sobre la imagen para dibujar una caja alrededor de una pieza monetaria"></canvas>
+                <p id="annotation-empty">Carga una foto y dibuja una caja para cada objeto monetario visible.</p>
+            </div>
+            <div class="annotation-navigation">
+                <button class="dialog-close" id="annotation-prev" type="button" disabled>Imagen anterior</button>
+                <p id="annotation-status" role="status">Selecciona etiqueta y cara, y dibuja cada objeto.</p>
+                <button class="dialog-close" id="annotation-next" type="button" disabled>Imagen siguiente</button>
+            </div>
+            <p class="annotation-help">Dibuja una caja ajustada por cada billete o moneda; cambia etiqueta y cara antes
+                de dibujar cada objeto. Anota ambos lados en fotos distintas.</p>
+        </section>
+        <p class="dialog-status" id="upload-status" role="status">Agrega una caja por cada objeto de la imagen.</p>
+        <div class="dialog-actions">
+            <button class="button button-outline" id="upload-cancel" type="button">Cancelar</button>
+            <button class="button button-primary" id="save-images" type="button" disabled>Guardar imágenes</button>
+        </div>
+    </dialog>
+
+    <dialog class="dataset-dialog library-dialog" id="library-dialog" aria-labelledby="library-title">
+        <div class="dialog-heading">
+            <div>
+                <p class="step-label">BASE DE DATOS LOCAL</p>
+                <h2 id="library-title">Imágenes guardadas</h2>
+            </div>
+            <button class="dialog-close" id="library-close" type="button">Cerrar</button>
+        </div>
+        <p class="dialog-copy">Las imágenes permanecen en este dispositivo. Descarga las fotos individualmente y el
+            manifiesto CSV para preparar el entrenamiento. Al importar un CSV, selecciona también las imágenes que referencia.</p>
+        <div class="library-toolbar">
+            <span id="library-count">0 imágenes</span>
+            <button class="button button-outline" id="export-manifest" type="button" disabled>Descargar manifiesto
+                CSV</button>
+        </div>
+        <p class="inline-status coverage-summary" id="library-coverage"></p>
+        <p class="library-empty" id="library-empty">Aún no hay imágenes. Usa «Ingresar imágenes» para agregar muestras.
+        </p>
+        <div class="dataset-gallery" id="dataset-gallery"></div>
+        <p class="dialog-status" id="library-status" role="status"></p>
+    </dialog>
+</body>
+
+</html>

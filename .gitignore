@@ -1,0 +1,4 @@
+training/.venv/
+training/data_yolo/
+training/artifacts/
+models/currency_detector/

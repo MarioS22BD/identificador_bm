@@ -1,0 +1,20 @@
+{
+  "id": "./asistente-financiero.html",
+  "name": "Asistente Financiero Visual",
+  "short_name": "Cuenta clara",
+  "description": "Asistente visual para identificar billetes y monedas mexicanos.",
+  "lang": "es-MX",
+  "start_url": "./asistente-financiero.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f7f5",
+  "theme_color": "#f4f7f5",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

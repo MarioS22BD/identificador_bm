@@ -1,0 +1,5 @@
+tensorflow==2.15.1
+tf-models-official==2.15.0
+numpy>=1.23.5,<2
+Pillow>=10,<12
+protobuf>=3.20.3,<5
